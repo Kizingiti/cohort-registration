@@ -317,7 +317,7 @@
       </div>
 
       <button class="btn btn-primary" onclick="goToPayment()">Continue to Payment &rarr;</button>
-      <p class="privacy-note">Your name, number, and payment confirmation are used only to manage your seat for this session and won't be shared beyond that.</p>
+      <p class="privacy-note">Your name, phone number, email address, and payment confirmation are used only to manage your seat for this session and won't be shared beyond that.</p>
     </div>
 
     <!-- STEP 2 -->
@@ -362,7 +362,7 @@
     <!-- STEP 3 -->
     <div class="card" id="step-3" hidden>
       <h2>Review &amp; send</h2>
-      <p class="hint">One tap sends this straight to George on WhatsApp — he'll confirm your seat personally.</p>
+      <p class="hint">Review your details, then open WhatsApp and tap Send. George will confirm your seat personally.</p>
 
       <div class="summary" id="summary"></div>
 
@@ -506,23 +506,32 @@
   }
 
   function copyVal(val, btn){
-    var done = function(){
-      var old = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(function(){ btn.textContent = old; }, 1400);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(val).then(done).catch(function(){ fallbackCopy(val, done); });
-    } else {
-      fallbackCopy(val, done);
+    function feedback(copied){
+      clearTimeout(btn.copyTimer);
+      btn.textContent = copied ? 'Copied' : 'Copy manually';
+      btn.copyTimer = setTimeout(function(){ btn.textContent = 'Copy'; }, 1400);
     }
-  }
-  function fallbackCopy(val, cb){
-    var ta = document.createElement('textarea');
-    ta.value = val; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch(e){}
-    document.body.removeChild(ta);
-    cb();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = val;
+      document.body.appendChild(ta);
+      var copied = false;
+      try {
+        ta.select();
+        copied = document.execCommand('copy');
+      } catch(e) {
+        copied = false;
+      } finally {
+        ta.remove();
+        btn.focus();
+      }
+      feedback(copied);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(val).then(function(){ feedback(true); }, fallback);
+    } else {
+      fallback();
+    }
   }
 
   ['name','phone','email'].forEach(function(id){
