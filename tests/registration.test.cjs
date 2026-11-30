@@ -18,7 +18,7 @@ function page(copy, clipboard) {
   let id = 0;
   const ctx = {
     document: { getElementById: byId, querySelectorAll: () => [], createElement: element,
-      body: { appendChild() {} }, execCommand: copy },
+      body: { appendChild() {}, removeChild() {} }, execCommand: copy },
     navigator: { clipboard }, window: { scrollTo() {} },
     setTimeout(fn) { timers.set(++id, fn); return id; },
     clearTimeout(key) { timers.delete(key); },
